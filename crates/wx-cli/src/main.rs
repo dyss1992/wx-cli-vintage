@@ -198,6 +198,36 @@ enum Commands {
         #[command(flatten)]
         server: ServerRoutingArgs,
     },
+    /// List pending incoming friend requests (read-only)
+    FriendRequests {
+        /// WeChat data directory (auto-detect if omitted)
+        #[arg(short, long)]
+        data_dir: Option<PathBuf>,
+        /// Account directory name or base account ID
+        #[arg(long)]
+        account: Option<String>,
+        /// 32-byte hex key (overrides KeyStore lookup)
+        #[arg(short, long)]
+        key: Option<String>,
+        /// Maximum number of results (overridden by --all)
+        #[arg(long, default_value = "20")]
+        limit: usize,
+        /// Pagination offset
+        #[arg(long, default_value = "0")]
+        offset: usize,
+        /// Return up to 20,000 results (overrides --limit)
+        #[arg(long)]
+        all: bool,
+        /// Output format
+        #[arg(long, default_value = "text", value_enum)]
+        format: OutputFormat,
+        /// Show hidden contacts (bypass contact hiding rules)
+        #[arg(long)]
+        show_hidden: bool,
+
+        #[command(flatten)]
+        server: ServerRoutingArgs,
+    },
     /// Query chat messages for a contact or group
     Query {
         /// Contact name, wxid, or chatroom ID
@@ -649,6 +679,27 @@ async fn main() {
             account,
             key,
             search,
+            limit,
+            offset,
+            all,
+            format,
+            show_hidden,
+            server.into(),
+        ),
+        Commands::FriendRequests {
+            data_dir,
+            account,
+            key,
+            limit,
+            offset,
+            all,
+            format,
+            show_hidden,
+            server,
+        } => cmd::friend_requests::cmd_friend_requests(
+            data_dir,
+            account,
+            key,
             limit,
             offset,
             all,

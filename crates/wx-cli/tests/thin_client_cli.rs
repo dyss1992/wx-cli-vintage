@@ -79,6 +79,66 @@ fn contacts_can_use_remote_json_path() {
 }
 
 #[test]
+fn friend_requests_can_use_remote_json_path() {
+    let (base_url, handle) = spawn_sequence_server(2, |request, index| match index {
+        0 => http_response("200 OK", "{\"ready\":true}"),
+        1 => {
+            assert!(request.starts_with("GET /api/v1/friend-requests?"));
+            assert!(request.contains("limit=20"));
+            assert!(request.contains("offset=0"));
+            assert!(!request.contains("show_hidden="));
+            empty_envelope_response()
+        }
+        _ => unreachable!(),
+    });
+
+    let output = Command::new(bin())
+        .args([
+            "friend-requests",
+            "--server-only",
+            "--server-url",
+            &base_url,
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run friend-requests");
+
+    assert!(output.status.success(), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stdout).contains("\"items\": []"));
+    handle.join().unwrap();
+}
+
+#[test]
+fn friend_requests_show_hidden_is_forwarded_only_when_requested() {
+    let (base_url, handle) = spawn_sequence_server(2, |request, index| match index {
+        0 => http_response("200 OK", "{\"ready\":true}"),
+        1 => {
+            assert!(request.starts_with("GET /api/v1/friend-requests?"));
+            assert!(request.contains("show_hidden=1"));
+            empty_envelope_response()
+        }
+        _ => unreachable!(),
+    });
+
+    let output = Command::new(bin())
+        .args([
+            "friend-requests",
+            "--server-only",
+            "--server-url",
+            &base_url,
+            "--show-hidden",
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run friend-requests with show-hidden");
+
+    assert!(output.status.success(), "{output:?}");
+    handle.join().unwrap();
+}
+
+#[test]
 fn contacts_show_hidden_is_forwarded_only_when_requested() {
     let (base_url, handle) = spawn_sequence_server(2, |request, index| match index {
         0 => http_response("200 OK", "{\"ready\":true}"),

@@ -2,6 +2,7 @@ mod auth;
 mod bridge;
 mod error;
 mod event;
+mod friend_requests;
 mod handlers;
 mod media;
 pub(crate) mod refresh;
@@ -316,6 +317,7 @@ pub async fn cmd_serve(
     eprintln!("    GET /api/v1/health");
     eprintln!("    GET /api/v1/sessions");
     eprintln!("    GET /api/v1/contacts");
+    eprintln!("    GET /api/v1/friend-requests");
     eprintln!("    GET /api/v1/messages?contact=<name_or_wxid>");
     eprintln!("    GET /api/v1/timeline?since=<unix>&until=<unix>");
     eprintln!("    GET /api/v1/media?server_id=<id>&talker=<wxid>[&format=ogg|mp3]");
