@@ -45,6 +45,9 @@ description: Use when the user asks about their WeChat messages, contacts, conve
 | 忽略隐藏配置查看完整会话列表 | `wx-cli sessions --show-hidden` |
 | 搜索联系人 | `wx-cli contacts --search <关键词>` |
 | 忽略隐藏配置搜索联系人 | `wx-cli contacts --search <关键词> --show-hidden` |
+| 查看待处理好友申请（只读） | `wx-cli friend-requests` |
+| 以 JSON 查看待处理好友申请 | `wx-cli friend-requests --format json` |
+| 忽略隐藏配置查看好友申请 | `wx-cli friend-requests --show-hidden` |
 | 查某人的消息 | `wx-cli query <联系人名/账号ID>` |
 | 忽略隐藏配置查看消息 | `wx-cli query <联系人> --show-hidden` |
 | 定位某条消息上下文 | `wx-cli query <联系人> --around-sort-seq <seq> --context 10` |
@@ -90,7 +93,7 @@ wx-cli key extract --timeout 120
 # 查看已存密钥（`raw=yes` 表示已保存完整数据库密钥）
 wx-cli key list
 
-# 有完整数据库密钥时：query/sessions/search/contacts/server run/watch 可直接读取加密数据库，无需先 decrypt
+# 有完整数据库密钥时：query/sessions/search/contacts/friend-requests/server run/watch 可直接读取加密数据库，无需先 decrypt
 
 # 如需明文导出
 wx-cli decrypt
@@ -144,6 +147,15 @@ ignore_tags = ["同事"]
 - `query` / `sessions` / `contacts` / `export` / `watch` 支持 `--show-hidden` 忽略隐藏配置
 - `search` 当前**不会自动应用隐藏配置**
 - **隐私优先：** 当输出里出现 `[消息已隐藏]`，除非用户明确要求，agent 不应主动追加 `--show-hidden`
+
+### 2b. 查看待处理好友申请（只读）
+
+```bash
+wx-cli friend-requests
+wx-cli friend-requests --format json
+```
+
+只返回每位申请人的最新一条、由对方发来、仍在 3 天有效期内且当前尚未成为好友的申请。输出不会包含处理申请所需的 ticket，也没有接受或拒绝命令。默认应用联系人隐藏规则；只有用户明确要求时才使用 `--show-hidden`。
 
 ### 3. 全局搜索关键词
 
@@ -241,7 +253,7 @@ wx-cli server status / stop / restart                      # 管理服务
 
 ### 10a. CLI 自动复用已运行的 server
 
-`sessions`、`contacts`、`query`、`search` 默认会先尝试连接本机 `http://127.0.0.1:9100`，如果 server 可用就走 HTTP，否则回退到本地直查。
+`sessions`、`contacts`、`friend-requests`、`query`、`search` 默认会先尝试连接本机 `http://127.0.0.1:9100`，如果 server 可用就走 HTTP，否则回退到本地直查。
 
 | 参数 | 说明 |
 |------|------|
@@ -257,6 +269,7 @@ wx-cli server status / stop / restart                      # 管理服务
 | `GET /api/v1/health` | 健康探测 | 无 |
 | `GET /api/v1/sessions` | 会话列表 | `limit`, `offset`, `order`, `show_hidden` |
 | `GET /api/v1/contacts` | 联系人列表 | `limit`, `offset`, `search`, `show_hidden` |
+| `GET /api/v1/friend-requests` | 待处理好友申请（只读） | `limit`, `offset`, `show_hidden` |
 | `GET /api/v1/messages` | 消息查询 | `contact`（必填）, `limit`, `offset`, `since`, `until`, `type`, `order`, `around_sort_seq`, `around_server_id`, `after_sort_seq`, `context`, `show_hidden` |
 | `GET /api/v1/timeline` | 跨全部会话按时间批量读取消息 | `since`（必填）, `until`（必填）, `limit`, `offset`, `type`, `order`, `show_hidden` |
 | `GET /api/v1/media` | 媒体内容直出 | `server_id`（必填）, `talker`（必填）, `format=ogg\|mp3`（仅语音） |
@@ -318,6 +331,7 @@ wx-cli sessions                         # 4. 重试查询
 | query | `sort_seq`, `server_id`, `msg_type`, `sender`, `content`, `direction` |
 | timeline API | `sort_seq`, `server_id`, `msg_type`, `sender`, `talker`, `talker_display_name`, `create_time`, `direction`, `snippet`；统一按时间跨会话排序 |
 | contacts | `user_name`, `alias`, `remark`, `nick_name`, `avatar_url?`, `phone`, `labels` |
+| friend-requests | `user_name`, `display_name`, `avatar_url?`, `content`, `requested_at`, `expires_at`, `scene` |
 | search | `server_id`, `talker`, `sender`, `snippet`, `hit_type` |
 
 **易混淆字段：**
