@@ -9,6 +9,10 @@ All notable changes to this project will be documented in this file.
 - **Read-only pending friend requests** — Add `wx-cli friend-requests` and `GET /api/v1/friend-requests` for the latest incoming, unaccepted requests that remain inside WeChat's three-day validity window, with standard pagination, JSON envelopes, server reuse, and privacy filtering
 - **Processing credentials stay private** — Return applicant identity, verification text, timestamps, source scene, and optional avatar without exposing request tickets or adding accept/reject operations
 
+### Changed
+
+- Accept WeChat 4.1.7 and newer for key extraction instead of maintaining a fixed version-prefix allowlist.
+
 ## [0.7.4] - 2026-07-22
 
 ### Features
