@@ -6,6 +6,7 @@ use axum::Router;
 use tower_http::cors::CorsLayer;
 
 use super::auth;
+use super::friend_requests;
 use super::handlers;
 use super::state::AppState;
 
@@ -14,6 +15,10 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/v1/health", get(handlers::handler_health))
         .route("/api/v1/sessions", get(handlers::handler_sessions))
         .route("/api/v1/contacts", get(handlers::handler_contacts))
+        .route(
+            "/api/v1/friend-requests",
+            get(friend_requests::handler_friend_requests),
+        )
         .route("/api/v1/messages", get(handlers::handler_messages))
         .route("/api/v1/timeline", get(handlers::handler_timeline))
         .route("/api/v1/media", get(handlers::handler_media))

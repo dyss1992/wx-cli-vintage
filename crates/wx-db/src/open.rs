@@ -130,6 +130,8 @@ impl SqlcipherKey {
 pub struct WechatDb {
     pub(crate) contact_conn: Connection,
     pub(crate) contact_path: PathBuf,
+    pub(crate) general_conn: Option<Connection>,
+    pub(crate) general_path: Option<PathBuf>,
     pub(crate) session_conn: Connection,
     pub(crate) session_path: PathBuf,
     pub(crate) shards: Vec<MessageShard>,
@@ -328,6 +330,14 @@ impl WechatDb {
         }
         let session_conn = open_connection(&session_path, key_ref)?;
 
+        let general_path = scan_message_shards
+            .then(|| path.join("general").join("general.db"))
+            .filter(|candidate| candidate.exists());
+        let general_conn = general_path
+            .as_deref()
+            .map(|candidate| open_connection(candidate, key_ref))
+            .transpose()?;
+
         // Scan message shards
         let msg_dir = path.join("message");
         let mut shards = Vec::new();
@@ -366,6 +376,8 @@ impl WechatDb {
         Ok(WechatDb {
             contact_conn,
             contact_path,
+            general_conn,
+            general_path,
             session_conn,
             session_path,
             shards,
@@ -419,6 +431,14 @@ impl WechatDb {
     pub fn reopen_contacts(&mut self) -> Result<(), DbError> {
         self.contact_conn = open_connection(&self.contact_path, self.sqlcipher_key.as_ref())?;
         *self.label_cache.write().unwrap() = None;
+        Ok(())
+    }
+
+    /// Re-open general.db when it is available on this database handle.
+    pub fn reopen_general(&mut self) -> Result<(), DbError> {
+        if let Some(path) = self.general_path.as_deref() {
+            self.general_conn = Some(open_connection(path, self.sqlcipher_key.as_ref())?);
+        }
         Ok(())
     }
 

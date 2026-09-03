@@ -29,6 +29,7 @@ mod contact_proto;
 mod contacts;
 mod decode;
 mod error;
+mod friend_requests;
 mod fts;
 mod messages;
 mod model;
@@ -40,6 +41,7 @@ pub mod shard_metadata;
 mod xml_extract;
 
 pub use error::{DbError, ShardWarning};
+pub use friend_requests::{FriendRequest, FriendRequestQuery, FRIEND_REQUEST_VALIDITY_SECS};
 pub use fts::{FtsBuildStats, FtsHit, FtsSearchResult};
 pub use model::*;
 pub use native_fts::{load_name2id, FtsHitType, NativeFtsHit, NativeFtsResult};

@@ -7,6 +7,7 @@ wx-cli 直接读取 Mac 上的微信本地数据，让你和 Agent 都能访问�
 ## 它能做什么
 
 - **读取微信本地数据库**：按联系人、群聊、时间范围和消息类型查询历史消息。
+- **查看待处理好友申请**：只读列出对方发来、仍在 3 天有效期内且尚未通过的申请。
 - **搜索全部聊天记录**：从所有会话中查关键词，快速找回客户需求、承诺、文件和讨论结论。
 - **一次读取跨会话时间线**：按时间范围取得所有会话的新消息，适合记忆补全、归档和日报任务。
 - **实时订阅新消息**：用命令行持续监听，或通过 SSE 把新消息实时推给 Agent 和其他程序。
@@ -38,7 +39,7 @@ wx-cli 提供了最关键的两样东西：完整的历史上下文，以及持�
 ## 支持范围
 
 - **平台**：macOS（arm64 / Apple Silicon）
-- **WeChat 版本**：4.1.7.x / 4.1.8.x
+- **WeChat 版本**：4.1.7 及以上
 
 ## 前置条件
 
@@ -144,6 +145,7 @@ wx-cli decrypt -k <64位hex密钥> -d /path/to/xwechat_files/<account_dir> -o /t
 ```bash
 wx-cli sessions --limit 10             # 最近会话
 wx-cli contacts --search 张三           # 搜索联系人
+wx-cli friend-requests                  # 查看仍有效的待处理好友申请（只读）
 wx-cli query 张三 --limit 20            # 查某人的消息
 wx-cli search 周末 --limit 20           # 全局关键词搜索
 wx-cli query 张三 --type text           # 按消息类型过滤
@@ -173,7 +175,9 @@ wx-cli server stop                             # 停止
 wx-cli server restart                          # 重启
 ```
 
-REST 端点：`/api/v1/health`、`/api/v1/sessions`、`/api/v1/contacts`、`/api/v1/messages`、`/api/v1/timeline`、`/api/v1/search`、`/api/v1/media`、`/api/v1/events`（SSE）。
+REST 端点：`/api/v1/health`、`/api/v1/sessions`、`/api/v1/contacts`、`/api/v1/friend-requests`、`/api/v1/messages`、`/api/v1/timeline`、`/api/v1/search`、`/api/v1/media`、`/api/v1/events`（SSE）。
+
+`friend-requests` 和 `/api/v1/friend-requests` 只返回最新、由对方发来、仍在 3 天有效期内且当前尚未成为好友的申请。输出包含申请人、验证文字、时间、来源和可选头像，但不会暴露用于处理申请的 ticket；项目也不提供接受或拒绝接口。
 
 `/api/v1/media` 的图片响应会通过 `X-Wechat-Media-Quality: full|thumbnail` 标明本机返回的是完整图还是缩略图；服务始终优先选择本机已经下载的高清/原图。
 
@@ -196,6 +200,7 @@ REST 端点：`/api/v1/health`、`/api/v1/sessions`、`/api/v1/contacts`、`/api
 | `wx-cli decrypt` | 解密数据库 |
 | `wx-cli sessions` | 最近会话列表 |
 | `wx-cli contacts --search <名字>` | 搜索联系人 |
+| `wx-cli friend-requests` | 查看待处理好友申请（只读） |
 | `wx-cli query <联系人>` | 查询消息 |
 | `wx-cli search <关键词>` | 全局搜索 |
 | `wx-cli export <联系人>` | 导出会话 |
@@ -265,4 +270,4 @@ wx-cli/
 
 - `wx-cli key list` 确认密钥正确
 - `wx-cli info <db>` 检查文件是否为加密状态
-- 确认 WeChat 版本在 4.1.7.x / 4.1.8.x 范围内
+- 确认 WeChat 版本不低于 4.1.7

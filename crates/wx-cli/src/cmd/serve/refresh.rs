@@ -170,6 +170,7 @@ impl RefreshTask {
                     }
 
                     let mut contact_reopened = false;
+                    let mut general_reopened = false;
                     let mut shards_reopened = 0u32;
                     let mut fts_changed = false;
 
@@ -180,6 +181,12 @@ impl RefreshTask {
                                 return false;
                             }
                             contact_reopened = true;
+                        } else if rel_path.ends_with("general/general.db") && !general_reopened {
+                            if let Err(e) = guard.reopen_general() {
+                                eprintln!("warn: refresh reopen_general failed: {e}");
+                                return false;
+                            }
+                            general_reopened = true;
                         } else if is_message_shard_path(rel_path) {
                             let abs_path = decrypted_root.join(rel_path);
                             match guard.reopen_pooled_shard(&abs_path) {
@@ -223,10 +230,11 @@ impl RefreshTask {
 
                     if !modified.is_empty() {
                         eprintln!(
-                            "info: refresh: {} modified file(s), {} shard(s) reopened{}{}",
+                            "info: refresh: {} modified file(s), {} shard(s) reopened{}{}{}",
                             modified.len(),
                             shards_reopened,
                             if contact_reopened { ", contact reopened" } else { "" },
+                            if general_reopened { ", general reopened" } else { "" },
                             if fts_changed { ", FTS reopened" } else { "" },
                         );
                     }
@@ -248,6 +256,10 @@ impl RefreshTask {
                     }
                     if let Err(e) = guard.reopen_contacts() {
                         eprintln!("warn: refresh reopen_contacts failed: {e}");
+                        return false;
+                    }
+                    if let Err(e) = guard.reopen_general() {
+                        eprintln!("warn: refresh reopen_general failed: {e}");
                         return false;
                     }
                     if let Err(e) = guard.reopen_all_pooled() {
